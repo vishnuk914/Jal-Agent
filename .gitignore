@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# never upload your API key
+.streamlit/secrets.toml
+
+# raw downloads and scratch work (cleaned station files live in stations/)
+data/
+anaconda_projects/
+Untitled*.ipynb
