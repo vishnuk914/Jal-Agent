@@ -119,33 +119,7 @@ with st.sidebar:
             st.markdown(f"**{d['name']}** · {tag} · n={d['count']}  \n<small>{d['description']}</small>",
                         unsafe_allow_html=True)
 
-    with st.expander("💾 Export & import"):
-        msgs = st.session_state.messages
-        stamp = datetime.now().strftime("%Y%m%d_%H%M")
-        st.markdown("**This conversation**")
-        st.download_button("📄 Report (Markdown)", chat_to_markdown(msgs, APP_NAME),
-                           file_name=f"jalagent_report_{stamp}.md", mime="text/markdown",
-                           width="stretch", disabled=not msgs, on_click="ignore")
-        st.download_button("🗄️ Session file (JSON)", session_to_json(msgs, APP_NAME),
-                           file_name=f"jalagent_session_{stamp}.json", mime="application/json",
-                           width="stretch", disabled=not msgs, on_click="ignore",
-                           help="Save the chat with all tool results; import it later to continue.")
-        st.markdown("**Continue a saved session**")
-        saved = st.file_uploader("Session file (.json)", type=["json"], key="session_upload")
-        if saved is not None and st.button("Load session", width="stretch"):
-            try:
-                st.session_state.messages = session_from_json(saved.getvalue())
-                st.success(f"Loaded {len(st.session_state.messages)} messages.")
-                st.rerun()
-            except ValueError as e:
-                st.error(str(e))
-        st.markdown("**Download a dataset**")
-        names = [d["name"] for d in st.session_state.store.list()]
-        pick = st.selectbox("Dataset", names, label_visibility="collapsed")
-        if pick:
-            ds = st.session_state.store.get(pick)
-            st.download_button(f"⬇️ {pick}.csv", dataset_to_csv(ds.series, ds.units), file_name=f"{pick}.csv",
-                               mime="text/csv", width="stretch", on_click="ignore")
+    export_box = st.container()  # filled at the end of the script, after any new answer is added
 
     if st.button("🧹 Clear chat", width="stretch"):
         st.session_state.messages = []
@@ -259,6 +233,36 @@ def render_check(unverified: list[str]) -> None:
                    "language model may have made them up: " + ", ".join(f"`{n}`" for n in unverified))
 
 
+def render_export() -> None:
+    with st.expander("💾 Export & import"):
+        msgs = st.session_state.messages
+        stamp = datetime.now().strftime("%Y%m%d_%H%M")
+        st.markdown("**This conversation**")
+        st.download_button("📄 Report (Markdown)", chat_to_markdown(msgs, APP_NAME),
+                           file_name=f"jalagent_report_{stamp}.md", mime="text/markdown",
+                           width="stretch", disabled=not msgs, on_click="ignore")
+        st.download_button("🗄️ Session file (JSON)", session_to_json(msgs, APP_NAME),
+                           file_name=f"jalagent_session_{stamp}.json", mime="application/json",
+                           width="stretch", disabled=not msgs, on_click="ignore",
+                           help="Save the chat with all tool results; import it later to continue.")
+        st.markdown("**Continue a saved session**")
+        saved = st.file_uploader("Session file (.json)", type=["json"], key="session_upload")
+        if saved is not None and st.button("Load session", width="stretch"):
+            try:
+                st.session_state.messages = session_from_json(saved.getvalue())
+                st.success(f"Loaded {len(st.session_state.messages)} messages.")
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
+        st.markdown("**Download a dataset**")
+        names = [d["name"] for d in st.session_state.store.list()]
+        pick = st.selectbox("Dataset", names, label_visibility="collapsed")
+        if pick:
+            ds = st.session_state.store.get(pick)
+            st.download_button(f"⬇️ {pick}.csv", dataset_to_csv(ds.series, ds.units), file_name=f"{pick}.csv",
+                               mime="text/csv", width="stretch", on_click="ignore")
+
+
 AVATARS = {"user": "🧑‍💻", "assistant": "💧"}
 
 for n, m in enumerate(st.session_state.messages):
@@ -285,9 +289,13 @@ prompt = st.chat_input("Ask a hydrology question…") or st.session_state.pop("p
 if prompt:
     if not api_key or not model:
         st.warning("Set a model name and API key under ⚙️ Model settings in the sidebar first.")
+        with export_box:
+            render_export()
         st.stop()
     if st.session_state.questions >= MAX_QUESTIONS_PER_SESSION:
         st.warning("Question limit for this session reached. Refresh the page to start over.")
+        with export_box:
+            render_export()
         st.stop()
     st.session_state.questions += 1
     st.session_state.messages.append({"role": "user", "content": prompt})
@@ -314,6 +322,9 @@ if prompt:
         render_check(unverified)
     st.session_state.messages.append({"role": "assistant", "content": text, "tools": tools,
                                       "unverified": unverified})
+
+with export_box:
+    render_export()
 
 st.markdown(f'<div class="footer">Built by Vishnu · <a href="{GITHUB_URL}">GitHub</a> · '
             'Data: India-WRIS / CWC · Estimates are for learning and screening, not for design use</div>',
