@@ -1,0 +1,44 @@
+[
+  {
+    "dataset": "arangali",
+    "file": "arangali.csv",
+    "name": "Arangali",
+    "river": "Chalakudy",
+    "basin": "West flowing rivers from Tadri to Kanyakumari",
+    "code": "011-SWRDKOCHI",
+    "latitude": 10.2861,
+    "longitude": 76.3222,
+    "units": "m3/s",
+    "source": "India-WRIS (CWC), downloaded with HydroSwift",
+    "notes": "Records the August 2018 Kerala flood peak (15 Aug 2018). Flow is regulated by upstream dams."
+  },
+  {
+    "dataset": "kondazhy",
+    "file": "kondazhy.csv",
+    "name": "Kondazhy",
+    "river": "Gayatri (Bharathapuzha basin)",
+    "basin": "West flowing rivers from Tadri to Kanyakumari",
+    "code": "029-SWRDKOCHI",
+    "latitude": 10.7233,
+    "longitude": 76.4019,
+    "units": "m3/s",
+    "source": "India-WRIS (CWC), downloaded with HydroSwift",
+    "notes": "Short record starting August 2019, with gaps in several years; long return periods are very uncertain."
+  },
+  {
+    "dataset": "thumpamon",
+    "file": "thumpamon.csv",
+    "name": "Thumpamon",
+    "river": "Achankovil",
+    "basin": "West flowing rivers from Tadri to Kanyakumari",
+    "code": "020-SWRDKOCHI",
+    "latitude": 9.2278,
+    "longitude": 76.7,
+    "units": "m3/s",
+    "source": "India-WRIS (CWC), downloaded with HydroSwift",
+    "notes": "No records 12 Aug - 1 Sep 2018, so the August 2018 flood peak was NOT recorded; water year 2018 is excluded from annual maxima. 7 zero readings inside floods were removed as missing.",
+    "unreliable_peak_years": {
+      "2018": "gauge missed the August 2018 flood (no data 12 Aug - 1 Sep 2018)"
+    }
+  }
+]
