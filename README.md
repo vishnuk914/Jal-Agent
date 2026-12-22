@@ -68,6 +68,14 @@ list, and add your API key. Free options:
 The app caps each browser session at 25 questions so a public link can't use up your free quota.
 Visitors can also paste their own key in the sidebar.
 
+## Export and import
+
+From the sidebar (**💾 Export & import**) you can:
+- download the conversation as a **Markdown report** (questions, answers, tools used and key facts);
+- save the whole session as a **JSON file** and load it later to continue;
+- download any dataset, including ones the app creates (e.g. `arangali_annual_max`), as **CSV**;
+- download each tool's full result as JSON from its 🔧 panel. Charts can be saved as PNG with the camera icon.
+
 ## Built-in real data
 
 The app loads real gauging stations from `stations/` automatically (listed in `stations/stations.json`):
